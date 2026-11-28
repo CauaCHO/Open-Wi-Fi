@@ -1,6 +1,6 @@
 # Open Wi-Fi SmartNet
 
-Edição de iniciação científica **0.1.0-research**, derivada da base v2.0.0 RC.3. O histórico anterior está em `../Open Wi-Fi Comercial`.
+Edição de iniciação científica **0.2.0-research**, derivada da base v2.0.0 RC.3. O histórico anterior está em `../Open Wi-Fi Comercial`.
 
 ## Painel
 
@@ -14,7 +14,20 @@ A Home apresenta os 12 módulos com os estados fornecidos pelo motor. Topologia 
 
 O entrypoint `src/research-worker.js` permite apenas APIs de pesquisa, rede e autenticação. Rotas de pagamentos, Mercado Pago, planos e portal comercial ficam indisponíveis. O núcleo e as 18 migrações históricas foram preservados para compatibilidade; suas tabelas comerciais ainda existem nesta primeira separação. Não importar banco, tokens ou segredos de produção nesta edição.
 
-Os geradores históricos permanecem no núcleo. Uma instalação completa de HotSpot depende do portal comercial, ausente nesta edição; não usar instalação completa científica em uma RB. O fluxo de provisionamento científico dedicado e a remoção física do código legado serão etapas posteriores.
+O proprietário pode gerar em Gerenciamento e diagnóstico um script para RB de teste com HotSpot existente: Portal gratuito + agente ou Somente agente. O modo completo continua bloqueado nesta edição. O script é temporário e contém credencial. Não aplicar na RB comercial sem planejar a migração; o nome do HotSpot deve corresponder ao existente. A publicação web não executa o script na RB.
+
+## Portal gratuito
+
+Disponível em `/portal`, com aceite explícito dos termos e sessão de quatro horas (configurável por `RESEARCH_SESSION_HOURS`, entre 1 e 24). A API confere MAC/IP reportados por uma RB habilitada e com contato recente. O servidor gera o identificador do dispositivo e um token aleatório; armazena somente o hash do token e usa cookie HttpOnly/Secure. O aceite registra versão dos termos, horário e gateway. Repetir a solicitação não cria outra autorização ativa, e revogação não é revertida pelo visitante.
+
+É acesso livre por dispositivo, não prova de identidade pessoal. MAC/IP podem ser imitados na rede local. Não há login social, coleta de nome/e-mail ou pagamento. O aceite de uso da rede não equivale a consentimento de pesquisa. São necessários isolamento de clientes e revisão operacional dos termos e retenção antes de um experimento com participantes.
+
+A resposta informa autorização no servidor; não afirma que a RB aplicou a regra. O polling entrega os acessos somente ao gateway associado. A validação física em uma RB de teste permanece pendente.
+
+## Correção da v0.2.0
+
+A v0.1.0 travava antes do login por `ReferenceError: __name is not defined`: o empacotador inseria um auxiliar no cliente serializado. `keep_names = false` elimina essa dependência. O teste `validate-bundle.mjs` passa a verificar o JavaScript do painel e do portal **após** a compilação. Verificados no navegador publicado: relógio, formulário de login, alternância de tema, idioma e portal com termos. Validados com SQLite: aceite, origem, MAC/IP, cookie, repetição, entrega via polling, revogação e gateway offline. Migração científica `0019_research_free_access.sql` aplicada ao D1 independente.
+
 
 ## Executar localmente
 

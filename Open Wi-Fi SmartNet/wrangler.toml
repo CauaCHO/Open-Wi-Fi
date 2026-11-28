@@ -1,5 +1,7 @@
 name = "openwifi-smartnet-research"
 main = "src/research-worker.js"
+# Client functions are embedded with toString(); do not inject esbuild name helpers.
+keep_names = false
 compatibility_date = "2026-09-09"
 compatibility_flags = ["nodejs_compat"]
 
@@ -21,6 +23,7 @@ COOLDOWN_MS = "600000"
 
 ADMIN_USER = "admin"
 ADMIN_SESSION_HOURS = "12"
+RESEARCH_SESSION_HOURS = "4"
 
 [[d1_databases]]
 binding = "DB"

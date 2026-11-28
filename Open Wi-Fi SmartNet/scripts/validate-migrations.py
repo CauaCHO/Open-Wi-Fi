@@ -1,4 +1,4 @@
-"""Create a fresh local SQLite database with the historical 0001–0018 SQL.
+"""Create a fresh local SQLite database with the historical 0001–0019 SQL.
 
 This never connects to production. SQLite is a useful migration check, but a
 Cloudflare D1 deployment and application workflow still need separate checks.
@@ -8,7 +8,7 @@ import sqlite3
 
 root = Path(__file__).resolve().parents[1]
 files = sorted((root / "migrations").glob("*.sql"))
-assert len(files) == 18, "Expected complete historical migration set 0001–0018"
+assert len(files) == 19, "Expected complete historical migration set 0001–0019"
 assert files[0].name == "0001_initial.sql"
 assert files[1].name == "0002_seed_default.sql"
 

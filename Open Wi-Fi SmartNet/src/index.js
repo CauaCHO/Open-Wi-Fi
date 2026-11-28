@@ -1725,7 +1725,7 @@ async function syncRouterHosts(env, siteId, routerId, incomingHosts, now) {
     }
 
     const changed =
-      old.ip !== host.ip ||
+      old.last_router_id !== routerId || old.ip !== host.ip ||
       (host.hostname && old.hostname !== host.hostname);
 
     const touchDue = now - old.last_seen_at >= touchMs;

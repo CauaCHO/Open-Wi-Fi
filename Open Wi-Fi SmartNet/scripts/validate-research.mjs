@@ -5,7 +5,7 @@ import {researchPanel} from '../src/research-panel.js';
 const html=researchPanel();
 for(const match of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new vm.Script(match[1]);
 for(const id of ['clockTime','userName','logout','language','themeToggle','tab-home','tab-topology','tab-internet','tab-local','tab-management'])assert(html.includes('id="'+id+'"'));
-for(const path of ['/api/payments/create','/api/mercadopago/webhook','/api/admin/dashboard','/api/admin/connections/MP_ACCESS_TOKEN','/portal']){
+for(const path of ['/api/payments/create','/api/mercadopago/webhook','/api/admin/dashboard','/api/admin/connections/MP_ACCESS_TOKEN']){
   assert.equal(researchRouteAllowed(path,'POST'),false);
   assert.equal((await worker.fetch(new Request('https://research.invalid'+path),{},{})).status,404);
 }
