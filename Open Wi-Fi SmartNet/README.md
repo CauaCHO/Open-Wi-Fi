@@ -37,7 +37,9 @@ Os testes locais verificam rotas, autenticação, sintaxe do painel, contratos h
 
 ## Publicação independente
 
-Esta entrega não publica no Cloudflare. Configure um Worker `openwifi-smartnet-research`, D1 e bucket próprios. Substitua o ID fictício do D1 e o `OPENWIFI_BASE_URL` local em `wrangler.toml`, cadastre segredos novos e aplique as migrações no banco científico. `npm run deploy` recusa a configuração inicial incompleta. Nunca use o banco comercial para esta etapa.
+Publicado em https://openwifi-smartnet-research.cauaholiveira06.workers.dev/admin com Worker, D1 e bucket próprios. As 18 migrações foram aplicadas ao D1 científico. Segredos independentes foram cadastrados diretamente no Cloudflare e não fazem parte deste repositório. Health, login, preferências, listagem de RBs e bloqueio de acesso sem sessão foram verificados após o deploy. O ambiente começa sem RBs cadastradas. Nunca use o banco comercial nesta configuração.
+
+Deploy inicial: `21c32bc1-5ab1-4402-8c74-180081a23f64` (28/11/2026 UTC). Para novas publicações autorizadas deste ambiente: `npm ci` e `npm run deploy`.
 
 Configuração baseada na [documentação do Wrangler](https://developers.cloudflare.com/workers/wrangler/configuration/). Mantida a data de compatibilidade da base para evitar mudanças incidentais do runtime.
 

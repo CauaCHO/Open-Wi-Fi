@@ -5,7 +5,7 @@ compatibility_flags = ["nodejs_compat"]
 
 [vars]
 OPENWIFI_SITE_ID = "openwifi-main"
-OPENWIFI_BASE_URL = "http://127.0.0.1:8787"
+OPENWIFI_BASE_URL = "https://openwifi-smartnet-research.cauaholiveira06.workers.dev"
 
 ROUTER_HEARTBEAT_MS = "30000"
 ROUTER_OFFLINE_AFTER_MS = "90000"
@@ -25,8 +25,8 @@ ADMIN_SESSION_HOURS = "12"
 [[d1_databases]]
 binding = "DB"
 database_name = "openwifi-smartnet-research-db"
-# Replace only when a separate research database is provisioned.
-database_id = "00000000-0000-0000-0000-000000000000"
+# Independent scientific database; never replace with the commercial database ID.
+database_id = "d89c503d-8496-4f39-8760-949c636c4a41"
 migrations_dir = "migrations"
 
 [[r2_buckets]]
