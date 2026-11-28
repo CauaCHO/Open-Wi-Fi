@@ -1,0 +1,25 @@
+{
+  "name": "openwifi-smartnet-research",
+  "version": "0.1.0-research",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "node scripts/deploy-research.mjs",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "validate:research": "node scripts/validate-research.mjs",
+    "validate:contracts": "node scripts/validate-contracts.mjs",
+    "validate:smartnet": "node scripts/validate-smartnet.mjs",
+    "validate:smartnet-engine": "node scripts/validate-smartnet-engine.mjs",
+    "validate:migrations": "python scripts/validate-migrations.py",
+    "check": "node scripts/validate-research.mjs && node scripts/validate-contracts.mjs && node scripts/validate-smartnet.mjs && node scripts/validate-smartnet-engine.mjs && wrangler deploy --dry-run",
+    "package": "python scripts/package-release.py"
+  },
+  "devDependencies": {
+    "@types/node": "^26.5.0",
+    "wrangler": "^4.130.0"
+  },
+  "overrides": {
+    "sharp": "0.35.4"
+  }
+}

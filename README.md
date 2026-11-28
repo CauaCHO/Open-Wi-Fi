@@ -1,15 +1,16 @@
 # Open Wi-Fi
 
-Plataforma de gestão de hotspots com Cloudflare Workers, D1, R2, MikroTik RouterOS e Mercado Pago PIX.
+O projeto passa a ter duas linhas independentes, separadas em 27 de novembro de 2026.
 
-## Arquivo de versões
+| Linha | Objetivo | Conteúdo |
+| --- | --- | --- |
+| [Open Wi-Fi Comercial](Open%20Wi-Fi%20Comercial/) | Monetização de hotspots | Planos, acesso, Pix/Mercado Pago, clientes e gestão comercial; todos os pacotes anteriores à separação. |
+| [Open Wi-Fi SmartNet](Open%20Wi-Fi%20SmartNet/) | Iniciação científica | Pesquisa de desempenho de redes, telemetria, os 12 módulos SmartNet, topologia e experimentos. |
 
-Este repositório guarda as 43 versões do projeto, incluindo a v2.0.0 RC.2 SmartNet ainda não publicada:
+A linha científica inicia em **0.1.0 research**, derivada da base Open Wi-Fi v2.0.0 RC.3. A separação do código não transforma módulos em recursos fisicamente validados: a versão científica documenta as fontes de medição e as pendências de cada módulo.
 
-- [`versions/`](versions/) contém cada pacote descompactado, em uma pasta com o nome do ZIP original.
-- [`archives/`](archives/) contém os ZIPs originais e um [arquivo de hashes SHA-256](archives/SHA256SUMS.txt) para conferência.
-- [`docs/`](docs/) contém as propostas e documentos da pasta principal do projeto.
+## Histórico e execução
 
-A versão candidata mais recente é a [v2.0.0 RC.2](versions/open-wifi-v2.0.0-rc.2-smartnet/), sem implantação em produção e sem testes físicos. A versão publicada é a [v1.7.0](versions/open-wifi-v1.7.0-smartnet-observation/). As pastas de versões anteriores são registros históricos e podem exigir configuração ou migrações diferentes para execução. A v1.7.0 está publicada; a migração `0015` foi aplicada no Cloudflare D1. O SmartNet está em modo de observação e a RB atual ainda usa o agente anterior.
+A pasta comercial preserva **44 ZIPs originais**, suas versões descompactadas e os documentos anteriores. Os commits antigos continuam disponíveis no histórico Git. A organização das pastas não publica nem altera a instalação comercial do Cloudflare.
 
-Credenciais locais, arquivos `.env` reais e contas de serviço não fazem parte deste repositório. Configure segredos pelo ambiente de implantação; os arquivos `.env.example` nos pacotes servem apenas de modelo.
+Cada linha possui seu próprio README com instruções. Credenciais, bases exportadas e estados locais de desenvolvimento não devem ser versionados. Os arquivos de exemplo servem somente como modelos de configuração.

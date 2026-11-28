@@ -1,0 +1,41 @@
+name = "openwifi-smartnet-research"
+main = "src/research-worker.js"
+compatibility_date = "2026-09-09"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+OPENWIFI_SITE_ID = "openwifi-main"
+OPENWIFI_BASE_URL = "http://127.0.0.1:8787"
+
+ROUTER_HEARTBEAT_MS = "30000"
+ROUTER_OFFLINE_AFTER_MS = "90000"
+ROUTER_HOST_TOUCH_MS = "1800000"
+
+MP_PIX_EXPIRATION = "PT30M"
+MP_FALLBACK_SYNC_MS = "20000"
+
+ATTEMPT_WINDOW_MS = "30000"
+ATTEMPT_ROUTER_WAIT_MS = "60000"
+MAX_ATTEMPTS = "3"
+COOLDOWN_MS = "600000"
+
+ADMIN_USER = "admin"
+ADMIN_SESSION_HOURS = "12"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "openwifi-smartnet-research-db"
+# Replace only when a separate research database is provisioned.
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "openwifi-smartnet-research-media"
+
+[observability.logs]
+enabled = true
+head_sampling_rate = 1
+
+[triggers]
+crons = ["0 4 * * *", "*/5 * * * *"]
