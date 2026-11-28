@@ -1,6 +1,14 @@
 # Open Wi-Fi SmartNet
 
-Edição de iniciação científica **0.2.0-research**, derivada da base v2.0.0 RC.3. O histórico anterior está em `../Open Wi-Fi Comercial`.
+Edição de iniciação científica **0.3.0-research**, derivada da base v2.0.0 RC.3. O histórico anterior está em `../Open Wi-Fi Comercial`.
+
+## Layout v0.3.0
+
+Organização inspirada nas telas de administração ZTE fornecidas pelo usuário: cabeçalho compacto com marca e horário, usuário/logout/idiomas à direita, barra horizontal destacada, menus laterais contextuais e tabelas em seções expansíveis. Tema claro e escuro preservados. A Home mostra o caminho lógico WAN → gateway → rede local e a lista de dispositivos; os 12 módulos permanecem no submenu SmartNet. Topologia reúne gateway, APs e dispositivos; Gerenciamento apresenta informações do equipamento e sistema em tabelas.
+
+As relações exibidas vêm do inventário. WLAN/LAN não são classificados sem fonte adequada; RSSI, SSID, banda, firewall e informações de rádio não são inventados. O portal gratuito e o gerador mantêm os fluxos da v0.2.0.
+
+Validação da v0.3.0: `npm run check` aprovado, incluindo o bundle compilado e o fluxo de acesso gratuito com SQLite. Painel publicado conferido com login em 1366×850 e 390×844, sem transbordamento horizontal da página ou erros no console; navegação contextual, 12 módulos, temas e português/inglês verificados. Deploy: `7afdb18e-0551-4033-8702-09170f31d86e` (28/11/2026). Nenhuma migração nova nesta versão.
 
 ## Painel
 
@@ -50,7 +58,7 @@ Os testes locais verificam rotas, autenticação, sintaxe do painel, contratos h
 
 ## Publicação independente
 
-Publicado em https://openwifi-smartnet-research.cauaholiveira06.workers.dev/admin com Worker, D1 e bucket próprios. As 18 migrações foram aplicadas ao D1 científico. Segredos independentes foram cadastrados diretamente no Cloudflare e não fazem parte deste repositório. Health, login, preferências, listagem de RBs e bloqueio de acesso sem sessão foram verificados após o deploy. O ambiente começa sem RBs cadastradas. Nunca use o banco comercial nesta configuração.
+Publicado em https://openwifi-smartnet-research.cauaholiveira06.workers.dev/admin com Worker, D1 e bucket próprios. As 19 migrações foram aplicadas ao D1 científico. Segredos independentes foram cadastrados diretamente no Cloudflare e não fazem parte deste repositório. Health, login, preferências, listagem de RBs e bloqueio de acesso sem sessão foram verificados após o deploy. O ambiente começa sem RBs cadastradas. Nunca use o banco comercial nesta configuração.
 
 Deploy inicial: `21c32bc1-5ab1-4402-8c74-180081a23f64` (28/11/2026 UTC). Para novas publicações autorizadas deste ambiente: `npm ci` e `npm run deploy`.
 

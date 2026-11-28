@@ -33,6 +33,7 @@ export function researchClient() {
     const canEdit=!!router?.canEdit&&['admin','owner'].includes(user?.role);for(const id of ['policyArea','managementLinkArea','apFormArea'])$(id).hidden=!canEdit;
     $('enrollmentArea').hidden=user?.role!=='owner';
     if(overview&&!$('policyForm').contains(document.activeElement)){const p=overview.policy;$('policyMode').value=p.mode;$('policyProfile').value=p.profile;$('policyDown').value=p.site_down_kbps;$('policyUp').value=p.site_up_kbps}if(!$('managementForm').contains(document.activeElement))$('routerUrl').value=router?.management_url||'';
+    renderNetworkViews(router,sample,aps);
   }
   function form(id,status,action){$(id).onsubmit=async e=>{e.preventDefault();const button=$(id).querySelector('button');button.disabled=true;try{await action();message(status,t('Salvo.','Saved.'));await refresh()}catch(err){message(status,err.message)}finally{button.disabled=false}}}
   form('policyForm','policyStatus',()=>api('smartnet/routers/'+encodeURIComponent(selected)+'/policy','PUT',{mode:$('policyMode').value,profile:$('policyProfile').value,siteDownKbps:Number($('policyDown').value),siteUpKbps:Number($('policyUp').value)}));
@@ -40,5 +41,73 @@ export function researchClient() {
   form('apForm','apStatus',()=>api('smartnet/aps','POST',{routerId:selected,name:$('apName').value,model:$('apModel').value,vendor:$('apVendor').value,managementUrl:$('apUrl').value}));
   form('enrollmentForm','enrollmentStatus',async()=>{const d=await api('routers/enrollment','POST',{name:$('enrollmentName').value,hotspotServer:$('enrollmentHotspot').value,installMode:$('enrollmentMode').value});$('enrollmentScript').value=d.bootstrapScript;$('enrollmentScript').hidden=false});
   $('pingButton').onclick=async()=>{$('pingButton').disabled=true;try{const samples=[];for(let i=0;i<5;i++){const start=performance.now();await api('smartnet/ping?t='+Date.now());samples.push(performance.now()-start)}$('pingResult').textContent=(samples.reduce((a,b)=>a+b,0)/samples.length).toFixed(1)+' ms';$('pingDetail').textContent=t('Média de 5 requisições HTTPS · ','Mean of 5 HTTPS requests · ')+date(Date.now());message('pingStatus','')}catch(e){message('pingStatus',e.message)}finally{$('pingButton').disabled=false}};
+  function setupNetworkLayout(){
+    const create=(tag,className,id)=>{const el=document.createElement(tag);el.className=className;if(id)el.id=id;return el};
+    const languages=create('div','language-links');languages.setAttribute('aria-label','Idioma / Language');
+    for(const [value,label] of [['pt-BR','Português'],['en','English']]){const button=create('button','');button.type='button';button.textContent=label;button.dataset.language=value;button.onclick=()=>{$('language').value=value;$('language').onchange()};languages.append(button);if(value==='pt-BR'){const sep=create('span','');sep.textContent='|';sep.setAttribute('aria-hidden','true');languages.append(sep)}}
+    $('language').hidden=true;$('language').after(languages);
+    function layout(pageId,groups){
+      const target=$('page-'+pageId),description=target.querySelector('.page-description');
+      const shell=create('div','section-shell'),menu=create('nav','section-menu'),content=create('div','section-content');menu.setAttribute('aria-label','Seções / Sections');
+      groups.forEach(([key,pt,en,nodes,guard],index)=>{const pane=create('div','section-pane',pageId+'-section-'+key);pane.tabIndex=0;pane.hidden=index!==0;nodes.forEach(node=>{if(node)pane.append(node)});content.append(pane);const button=create('button','');button.type='button';button.dataset.pt=pt;button.dataset.en=en;button.textContent=pt;button.setAttribute('aria-controls',pane.id);button.setAttribute('aria-current',index===0?'page':'false');if(guard)button.dataset.guard=guard;button.onclick=()=>{for(const other of menu.querySelectorAll('button')){const active=other===button;other.setAttribute('aria-current',active?'page':'false');$(other.getAttribute('aria-controls')).hidden=!active}};menu.append(button)});
+      shell.append(menu,content);target.replaceChildren(...(description?[description]:[]),shell);
+    }
+    const home=$('page-home');
+    layout('home',[
+      ['status','Visão da rede','Network overview',[create('div','', 'homeNetwork'),$('summaryMetrics'),create('div','','homeDevices')]],
+      ['smartnet','Módulos SmartNet','SmartNet modules',[home.querySelector('.section-heading'),home.querySelector('.notice'),$('modules')]]
+    ]);
+    layout('topology',[
+      ['inventory','Equipamentos e vínculos','Equipment and relationships',[$('topologyContent')]],
+      ['register','Cadastrar AP','Register AP',[$('apFormArea')],'apFormArea']
+    ]);
+    layout('internet',[
+      ['status','Status da WAN','WAN status',[$('internetMetrics'),$('qualityContent')]],
+      ['test','Diagnóstico de latência','Latency diagnostic',[$('pingButton').closest('.card')]],
+      ['dns','DNS', 'DNS',[$('dnsContent')]]
+    ]);
+    layout('local',[
+      ['status','Status','Status',[create('div','','localDeviceStatus')]],
+      ['hosts','Dispositivos','Devices',[$('hostsContent')]],
+      ['aps','Pontos de acesso','Access points',[create('div','','localApStatus')]]
+    ]);
+    const preferences=$('fontScale').closest('.card');
+    layout('management',[
+      ['status','Status do equipamento','Device status',[$('diagnosticContent')]],
+      ['integration','Integrar MikroTik','Connect MikroTik',[$('enrollmentArea')],'enrollmentArea'],
+      ['policies','Políticas SmartNet','SmartNet policies',[$('policyArea')],'policyArea'],
+      ['remote','Acesso remoto','Remote access',[$('managementLinkArea')],'managementLinkArea'],
+      ['preferences','Preferências da conta','Account preferences',[preferences]]
+    ]);
+  }
+  function renderNetworkViews(router,sample,aps){
+    for(const button of document.querySelectorAll('.section-menu button')){button.textContent=t(button.dataset.pt,button.dataset.en);if(button.dataset.guard)button.hidden=$(button.dataset.guard).hidden;}
+    for(const menu of document.querySelectorAll('.section-menu')){const active=menu.querySelector('[aria-current="page"]');if(active?.hidden)menu.querySelector('button:not([hidden])')?.click()}
+    for(const button of document.querySelectorAll('[data-language]'))button.setAttribute('aria-pressed',String(button.dataset.language===prefs.language));
+    const icons={globe:'<circle cx="32" cy="32" r="24"/><ellipse cx="32" cy="32" rx="12" ry="24"/><path d="M8 32h48M13 19h38M13 45h38"/>',router:'<rect x="9" y="29" width="46" height="23" rx="4"/><path d="M17 29V10M47 29V10M18 42h2m8 0h2m8 0h8"/>',wifi:'<path d="M8 22q24-22 48 0M16 32q16-15 32 0M24 42q8-8 16 0"/><circle cx="32" cy="51" r="2"/>'};
+    const icon=key=>'<div class="equipment-icon" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">'+icons[key]+'</svg></div>';
+    const table=(headers,rows)=>'<div class="table-scroll"><table><thead><tr>'+headers.map(v=>'<th scope="col">'+esc(v)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+    const details=(title,html,open=true)=>'<details class="network-details"'+(open?' open':'')+'><summary>'+esc(title)+'</summary>'+html+'</details>';
+    const empty=text=>'<p class="empty">'+esc(text)+'</p>';
+    const rows=[
+      [t('Nome do equipamento','Device name'),router?.name],['RouterOS',router?.version],
+      [t('Modelo','Model'),router?.board],[t('Identidade','Identity'),router?.identity],
+      [t('Último contato','Last contact'),date(router?.last_seen_at)],
+      [t('Estado da integração','Integration state'),router?(router.online?t('Online','Online'):t('Sem contato recente','No recent contact')):'—'],
+      [t('Instalação','Installation'),router?.install_status],
+      [t('Detalhes','Details'),router?.install_message]
+    ];
+    const definition=data=>'<div class="table-scroll"><table class="device-info"><tbody>'+data.map(([key,value])=>'<tr><th scope="row">'+esc(key)+'</th><td>'+esc(value)+'</td></tr>').join('')+'</tbody></table></div>';
+    const hostTable=hosts.length?table([t('Nome','Name'),'MAC','IPv4',t('Último contato','Last seen')],hosts.map(h=>[h.hostname,h.mac,h.ip,date(h.last_seen_at)])):empty(t('Nenhum dispositivo reportado por este gateway.','No devices reported by this gateway.'));
+    const apTable=aps.length?'<div class="table-scroll"><table><thead><tr>'+[t('Nome do AP','AP name'),t('Modelo','Model'),t('Vínculo','Relationship'),t('Gerenciamento','Management')].map(x=>'<th scope="col">'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+aps.map(ap=>'<tr><td>'+esc(ap.name)+'</td><td>'+esc(ap.model)+'</td><td>'+esc(router?.name)+'</td><td>'+link(ap.management_url,t('Abrir configuração','Open settings'))+'</td></tr>').join('')+'</tbody></table></div>':empty(t('Nenhum AP cadastrado para este gateway.','No access points registered for this gateway.'));
+    $('homeNetwork').innerHTML='<div class="network-flow"><div class="network-node">'+icon('globe')+'<strong>Internet / WAN</strong><small>'+esc(sample?.wan_interface||t('Interface não informada','Interface not reported'))+'</small></div><div class="network-wire" aria-hidden="true"></div><div class="network-node">'+icon('router')+'<strong>'+esc(router?.name||t('Gateway não selecionado','No selected gateway'))+'</strong><small>'+esc(router?(router.online?t('Agente online','Agent online'):t('Sem contato recente','No recent contact')):t('Aguardando integração','Awaiting integration'))+'</small></div><div class="network-wire" aria-hidden="true"></div><div class="network-node">'+icon('wifi')+'<strong>'+esc(t('Rede local','Local network'))+'</strong><small>'+esc(aps.length+' '+t('APs cadastrados','registered APs'))+'</small></div></div><p class="hint">'+esc(t('Visão lógica do gateway selecionado. Os vínculos dos APs vêm do cadastro; não há descoberta automática de cabos, rádio ou firewall.','Logical view of the selected gateway. AP relationships come from the inventory; cables, radio and firewall are not automatically discovered.'))+'</p>';
+    $('homeDevices').innerHTML=details(t('Lista de dispositivos','Device list'),hostTable);
+    $('topologyContent').innerHTML='<div class="network-root">'+icon('router')+'<strong>'+esc(router?.name||t('Nenhum gateway selecionado','No gateway selected'))+'</strong><p>'+esc(router?.identity||'—')+'</p><p class="hint">'+esc(router?.board||'—')+' · '+esc(router?.version||'—')+'</p>'+(router?link(router.management_url,t('Abrir configuração do gateway','Open gateway settings')):'')+'</div>'+details(t('Todos os APs','All access points'),apTable)+details(t('Todos os dispositivos reportados','All reported devices'),hostTable)+'<p class="hint">'+esc(t('RSSI, banda Wi-Fi e associação cliente/AP dependem de um adaptador de rádio autorizado. Não são inferidos pelo MAC.','RSSI, Wi-Fi band and client/AP association require an authorized radio adapter. They are not inferred from the MAC address.'))+'</p>';
+    $('diagnosticContent').innerHTML='<h2 class="section-title">'+esc(t('Informação da página','Page information'))+'</h2><p class="hint">'+esc(t('Informações reportadas pelo gateway e estado da integração.','Gateway-reported information and integration status.'))+'</p>'+details(t('Informação do dispositivo','Device information'),definition(rows))+details(t('Informação do sistema','System information'),definition([[t('CPU','CPU'),sample?.cpu_load_pct==null?'—':sample.cpu_load_pct+'%'],[t('Memória livre (bytes)','Free memory (bytes)'),sample?.free_memory_bytes],[t('Memória total (bytes)','Total memory (bytes)'),sample?.total_memory_bytes],[t('Tempo de atividade','Uptime'),sample?.uptime_text],[t('Coleta','Collected at'),date(sample?.received_at)]]),false);
+    $('localDeviceStatus').innerHTML='<h2 class="section-title">'+esc(t('Informação da página','Page information'))+'</h2><p class="hint">'+esc(t('Estado da rede local conforme a última coleta disponível.','Local network state from the latest available sample.'))+'</p>'+details(t('Status da LAN','LAN status'),definition([[t('Gateway','Gateway'),router?.name],[t('Dispositivos reportados','Reported devices'),hosts.length],[t('APs cadastrados','Registered APs'),aps.length],[t('Última coleta','Latest sample'),date(sample?.received_at)]]))+details('WLAN / Wi-Fi',empty(t('Sem integração de rádio: SSID, canal, banda, RSSI e contadores por cliente ainda não estão disponíveis nesta fonte.','No radio integration: SSID, channel, band, RSSI and per-client counters are not available from this source.')),false);
+    $('localApStatus').innerHTML=details(t('Pontos de acesso cadastrados','Registered access points'),apTable);
+  }
+
+  setupNetworkLayout();
   translate();setInterval(clock,1000);setInterval(()=>{if(user&&!document.hidden&&!document.querySelector('form:focus-within'))refresh()},30000);boot();
 }

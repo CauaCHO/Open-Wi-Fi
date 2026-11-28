@@ -3,7 +3,7 @@ import { researchPanel } from './research-panel.js';
 import { researchPortal } from './research-portal.js';
 import { researchAccess } from './research-access.js';
 
-export const RESEARCH_VERSION = '0.2.0-research';
+export const RESEARCH_VERSION = '0.3.0-research';
 const json = (value, status = 200) => new Response(JSON.stringify(value), {status, headers: {'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
 // Only research/network routes are reachable. The historical core remains
 // compatible, but billing and commercial configuration have no public routes here.
